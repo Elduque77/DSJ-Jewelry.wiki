@@ -1,16 +1,10 @@
 # DSJ Jewelry — Tienda de Joyería
 
-DSJ Jewelry es una tienda virtual de joyería, desarrollada como aplicación web
-con **PHP** y el framework **Laravel 12**, usando **MySQL** como motor de
-base de datos. La plataforma está dirigida a personas interesadas en
-adquirir accesorios de calidad: permite explorar un catálogo de productos
-organizado por categorías, consultar stock disponible, aplicar opciones de
-personalización sobre las joyas, dejar reseñas y calificaciones, y simular
-el proceso de compra.
+DSJ Jewelry es una tienda virtual de joyería desarrollada como una aplicación web, cuyo propósito es ofrecer una experiencia de compra accesible, organizada y personalizada para personas interesadas en adquirir accesorios de calidad.
 
-El proyecto sigue una arquitectura **MVC**, aplicando reglas de arquitectura
-de software definidas por el equipo y siguiendo el diagrama de clases
-aprobado para el negocio.
+La plataforma permite a los usuarios explorar un catálogo de joyas organizado por categorías, consultar la disponibilidad de productos, seleccionar diferentes opciones de personalización, compartir sus opiniones mediante reseñas y calificaciones, y realizar una simulación completa del proceso de compra.
+
+Desde el punto de vista tecnológico, la aplicación está desarrollada con PHP utilizando el framework **Laravel 12**, y emplea **MySQL** como motor de base de datos. El proyecto implementa una arquitectura **MVC** (Modelo-Vista-Controlador), complementada con las reglas y principios de arquitectura de software definidos por el equipo, y se encuentra estructurado de acuerdo con el diagrama de clases aprobado para el negocio.
 
 ## Integrantes — Grupo 3
 - Diego Alejandro Angarita Arboleda
