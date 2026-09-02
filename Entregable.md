@@ -41,7 +41,7 @@ A través de la aplicación web, los usuarios podrán registrarse, explorar un c
 
 ---
 
-# 3. Actores Involucrados
+## 2.3 Actores Involucrados
 
 ### Cliente / Usuario Final
 
@@ -53,7 +53,7 @@ Encargado de mantener actualizada la disponibilidad del catálogo (actualizació
 
 ---
 
-# 4. Beneficios de la Propuesta
+## 2.4 Beneficios de la Propuesta
 
 ### Beneficios para el Usuario
 
@@ -65,7 +65,7 @@ Proporciona un entorno web centralizado estructurado sobre el framework Laravel,
 
 ---
 
-# 5. Diagrama de clases
+# 3. Diagrama de clases
 
 <div align="center">
 
@@ -89,4 +89,4 @@ El diagrama de clases representa el modelo de dominio del negocio para DSJ JEWEL
 
 ---
 
-# 6. Diagrama de arquitectura
+# 4. Diagrama de arquitectura
