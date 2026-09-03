@@ -13,10 +13,20 @@
 | Vista Blade | `recurso/accion.blade.php` | `product/show.blade.php` |
 | Migración | la que genera `artisan` | `2026_08_19_133515_create_products_table.php` |
 
+Cadenas de texto
+
+- **Comillas simples por defecto**: `'Products - Online Store'`.
+- Comillas dobles solo cuando hay interpolación de variables o secuencias de escape:
+  `"Hola {$user->name}"`.
+
+Controladores
+
+Los controladores son **delgados**: reciben la petición, delegan en modelos o servicios, y
+devuelven una respuesta. No calculan reglas de negocio ni arman consultas complejas.
 
 ## Formato del código
 
-- **Indentación**: <!-- TODO: ej. 4 espacios, sin tabs -->
+- **Indentación**: 1 tab
 - **Longitud máxima de línea**: <!-- TODO -->
 - **Uso de llaves y espacios**: <!-- TODO -->
 
