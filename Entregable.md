@@ -2,7 +2,7 @@
 
 ---
 
-## 1. Logo Equipo
+# 1. Logo Equipo
 
 <div align="center">
 
@@ -91,3 +91,95 @@ El diagrama de clases representa el modelo de dominio del negocio para DSJ JEWEL
 
 # 4. Diagrama de arquitectura
 <img width="825" height="1138" alt="image" src="https://github.com/user-attachments/assets/141c92cd-a64f-439e-b420-b147dcd66bba" />
+
+---
+
+# Arquitectura del sistema
+
+La arquitectura de **DSJ Jewelry** está basada en el patrón **MVC (Model-View-Controller)** y se encuentra implementada utilizando **Laravel 13**. El diseño organiza la aplicación en diferentes capas, separando las responsabilidades de presentación, procesamiento de solicitudes, lógica del dominio, persistencia de datos e infraestructura.
+
+El objetivo de esta arquitectura es mantener el sistema **modular, organizado y fácil de mantener**, permitiendo que cada componente tenga una responsabilidad específica y reduciendo el acoplamiento entre las diferentes partes de la aplicación.
+
+## Capas de la arquitectura
+
+### 1. Cliente
+
+Representa a los usuarios que interactúan con la aplicación. Se contemplan dos tipos principales de usuarios:
+
+- **Usuario / Cliente:** puede navegar por el catálogo, consultar productos, personalizar joyas, escribir reseñas y simular el proceso de compra.
+- **Administrador de la tienda:** se encarga de gestionar elementos como el catálogo, el stock, los precios y el estado de los pedidos.
+
+La comunicación entre el cliente y la aplicación se realiza mediante solicitudes y respuestas **HTTP**.
+
+### 2. Presentación — `resources/` y `public/`
+
+Esta capa contiene los elementos encargados de presentar la información al usuario. Se utilizan las vistas **Blade** de Laravel para representar páginas como el catálogo, detalle de productos, reseñas y carrito de compras.
+
+También incluye los **layouts y componentes reutilizables** ubicados en `resources/views/components`, así como los recursos de frontend administrados mediante **Vite**, como `app.css` y `app.js`.
+
+### 3. Capa HTTP — `routes/` y `app/Http/`
+
+Es la capa encargada de recibir y procesar las solicitudes HTTP. Las rutas principales se definen en `routes/web.php`, donde se establece qué controlador debe atender cada solicitud.
+
+Esta capa también incorpora:
+
+- **Middleware:** utilizado para aplicar controles como autenticación, protección CSRF y limitación de solicitudes.
+- **Form Requests:** encargados de validar y controlar los datos recibidos desde los formularios.
+- **Controllers:** ubicados en `app/Http/Controllers`, que coordinan las operaciones relacionadas con categorías, productos, personalizaciones, reseñas y compras.
+
+Los controladores actúan como intermediarios entre las solicitudes del usuario y los modelos del dominio.
+
+### 4. Dominio — `app/Models/`
+
+Esta capa representa las principales entidades y reglas relacionadas con el negocio. Se implementa mediante los modelos **Eloquent** de Laravel.
+
+Entre las entidades principales se encuentran:
+
+- `Categoria`
+- `Producto`
+- `Personalizacion`
+- `Cliente`
+- `Resena`
+- `Compra`
+- `DetalleCompra`
+
+Los modelos contienen operaciones relacionadas con el dominio, como consultar productos, verificar disponibilidad, actualizar stock, calcular precios, gestionar reseñas y determinar el estado de los pedidos.
+
+Además, las relaciones entre las entidades se representan mediante las relaciones de Eloquent, como `hasMany` y `belongsTo`.
+
+### 5. Persistencia — `database/`
+
+Esta capa se encarga del almacenamiento y recuperación de la información. Laravel utiliza **Eloquent ORM** y **Query Builder** para traducir las operaciones realizadas sobre los modelos a consultas **SQL**.
+
+Dentro de esta capa se encuentran:
+
+- **Migrations:** permiten definir y versionar el esquema de la base de datos.
+- **Seeders y Factories:** permiten generar datos iniciales y datos de prueba.
+- **Eloquent ORM / Query Builder:** proporcionan el acceso a la información almacenada en la base de datos.
+
+### 6. Infraestructura — Docker
+
+Finalmente, la aplicación se ejecuta sobre una infraestructura basada en **Docker**, utilizando **Laravel Sail** para facilitar la configuración y ejecución de los diferentes servicios.
+
+La infraestructura contempla:
+
+- **`laravel.test`:** ejecuta la aplicación utilizando PHP 8.5 y Laravel 13.
+- **MySQL 8.4:** encargado de almacenar los datos de la aplicación.
+- **phpMyAdmin:** utilizado como herramienta para administrar y consultar la base de datos.
+
+## Flujo general
+
+El funcionamiento de la arquitectura sigue un flujo descendente:
+
+**Cliente → Presentación → Capa HTTP → Dominio → Persistencia → Base de datos**
+
+Cuando un usuario realiza una acción, la solicitud HTTP llega a las rutas de Laravel. Posteriormente, los middleware y las validaciones correspondientes procesan la solicitud antes de que esta llegue al controlador. El controlador utiliza los modelos del dominio para ejecutar la operación requerida y, cuando es necesario, acceder o modificar información mediante Eloquent.
+
+Una vez procesada la operación, el resultado retorna hacia la capa de presentación, donde las vistas Blade generan la respuesta que finalmente recibe el cliente.
+
+## Estado de implementación
+
+El diagrama también diferencia entre componentes **ya implementados** y componentes **contemplados por la arquitectura pero pendientes de implementación**:
+
+- **Línea continua:** componente actualmente implementado en el repositorio.
+- **Línea punteada:** componente definido dentro de la arquitectura, pero que aún se encuentra pendiente de implementación.
