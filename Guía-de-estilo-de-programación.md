@@ -19,6 +19,118 @@
 - Comillas dobles solo cuando hay interpolación de variables o secuencias de escape:
   `"Hola {$user->name}"`.
 
+## Modelos: getters y setters
+
+Todo atributo de un modelo se declara **`protected`** y se expone únicamente mediante un
+getter y un setter. Nada fuera del modelo lee ni escribe un atributo de forma directa.
+
+```php
+// Esto no
+public $fillable = ['nombre', 'descripcion'];
+$precio = $producto->precio;
+$precio = $producto['precio'];
+```
+
+```php
+// Esto si
+protected $fillable = ['nombre', 'descripcion'];
+$precio = $producto->getPrecio();
+```
+
+Que `$fillable` sea `protected` no es un capricho de estilo: es la lista blanca que protege
+contra la asignación masiva. Declarada `public`, cualquier código externo puede reescribirla
+en tiempo de ejecución y anular esa protección.
+
+### Reglas del par getter/setter
+
+- El nombre es `get` o `set` seguido del atributo en `PascalCase`: el atributo
+  `precioAdicional` se expone con `getPrecioAdicional()` y `setPrecioAdicional()`.
+- El getter **no recibe parámetros** y declara siempre su tipo de retorno.
+- El setter recibe **un solo parámetro tipado** y devuelve `void`.
+- Ambos acceden al arreglo de atributos, nunca a la propiedad mágica.
+
+```php
+// Esto si
+public function getPrecio(): float
+{
+    return $this->attributes['precio'];
+}
+
+public function setPrecio(float $precio): void
+{
+    $this->attributes['precio'] = $precio;
+}
+```
+
+```php
+// Esto no
+public function getPrecio()             // sin tipo de retorno
+{
+    return $this->precio;               // no pasa por attributes[]
+}
+
+public function setPrecio($precio)      // parametro sin tipo y sin void
+{
+    $this->precio = $precio;
+}
+```
+
+- Los atributos que administra la base de datos **no llevan setter**: `id`, `created_at` y
+  `updated_at` tienen getter, nunca setter.
+- Un método que empieza por `get` no modifica el objeto, y uno que empieza por `set` no
+  devuelve datos. Si un método necesita hacer las dos cosas no es un getter ni un setter:
+  dale un nombre de negocio, como `actualizarStock()` o `consultarDisponibilidad()`.
+- El nombre debe decir la verdad sobre lo que devuelve. Si `calcularPrecioAdicional()`
+  devuelve el precio del producto más el adicional, entonces se llama `calcularPrecioTotal()`.
+
+### Getters de relaciones
+
+El método de la relación devuelve el tipo de Eloquent; el getter devuelve el resultado.
+
+```php
+// Esto si
+public function personalizaciones(): HasMany
+{
+    return $this->hasMany(Personalizacion::class, 'idProducto', 'idProducto');
+}
+
+public function getPersonalizaciones(): Collection
+{
+    return $this->personalizaciones;
+}
+```
+
+**Una relación no lleva setter.** Asignar sobre el nombre de una relación solo pisa la
+colección que ya está cargada en memoria: no guarda nada en la base de datos y deja al
+objeto mintiendo sobre su propio estado.
+
+```php
+// Esto no
+public function setPersonalizaciones(Collection $personalizaciones): void
+{
+    $this->personalizaciones = $personalizaciones;
+}
+```
+
+Para asociar registros se usan los métodos de la relación (`save()`, `saveMany()`,
+`create()`) o se asigna la clave foránea en el modelo hijo.
+
+### Documentación
+
+El docblock del modelo enumera los atributos que tienen getter y setter, con su tipo, y
+lleva el nombre correcto de la entidad:
+
+```php
+/**
+ * ATRIBUTOS DE PRODUCTO
+ * $this->attributes['idProducto'] - int - clave primaria del producto
+ * $this->attributes['nombre'] - string - nombre del producto
+ * $this->attributes['precio'] - decimal - precio unitario sin personalizaciones
+ * $this->attributes['stock'] - int - unidades disponibles
+ * $this->personalizaciones - Collection - opciones de personalizacion asociadas
+ */
+```
+
 ## Controladores
 
 Los controladores son **delgados**: reciben la petición, delegan en modelos o servicios, y
