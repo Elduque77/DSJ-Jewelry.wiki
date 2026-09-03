@@ -52,12 +52,36 @@ Route::get('/about', function () {
         ->with('description', $description)->with('author', $author);
 })->name('home.about');
 
-## Formato del código
+## Vistas Blade
 
-- **Indentación**: 1 tab
-- **Longitud máxima de línea**: <!-- TODO -->
-- **Uso de llaves y espacios**: <!-- TODO -->
+- Una carpeta por recurso: `resources/views/product/index.blade.php`.
+- Toda vista extiende un layout: `@extends('layouts.app')`.
+- Se imprime siempre con `{{ }}`, que escapa el HTML. `{!! !!}` solo con contenido de
+  confianza y con un comentario que justifique por qué.
+- **Cero lógica de negocio en la vista.** Como mucho un `@if` o un `@foreach` de presentación;
+  los cálculos llegan resueltos desde el controlador o el modelo.
+- Los enlaces se generan con `route('product.show', $product->getId())`, y los recursos
+  estáticos con `asset('css/app.css')`.
+- Indentación de 1 tab también en Blade.
 
-## Comentarios y documentación
+## Comentarios
 
-- <!-- TODO: cuándo comentar, formato de PHPDoc, etc. -->
+- El código explica **qué** hace; el comentario explica **por qué**. Un comentario que
+  repite la línea siguiente sobra.
+- Comentarios en el idioma del proyecto, y consistentes: no la mitad en inglés y la mitad
+  en español.
+- Docblock en todo método cuya intención no sea obvia por la firma, y en todo modelo.
+
+## Migraciones y base de datos
+
+- Una migración por tabla, con el nombre que genera `php artisan make:migration`.
+- **Nunca se edita una migración que ya está en `main`.** Si el esquema cambia, se crea una
+  migración nueva. Editar una ya aplicada rompe la base de datos de todos los demás.
+- Toda migración implementa `down()` de forma que revierta realmente `up()`.
+- Las claves foráneas se declaran explícitas, con su comportamiento en borrado:
+
+```php
+$table->foreign('idProducto')
+    ->references('idProducto')->on('productos')
+    ->onDelete('cascade')
+
