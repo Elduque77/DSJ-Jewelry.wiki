@@ -253,16 +253,9 @@ $table->foreign('idProducto')
 ## Git
 
 - La rama `main` está siempre desplegable. No se trabaja directamente sobre ella.
-- Ramas de trabajo: `feature/<descripcion-corta>` y `fix/<descripcion-corta>`.
+- Ramas de trabajo: `una por cada integrante`
 - El asunto del commit va en imperativo, en una sola línea de máximo 72 caracteres, con
   prefijo de tipo:
-
-```
-feat: agregar validacion de precio en el formulario de producto
-fix: corregir el namespace de Personalizacion en el modelo Producto
-docs: agregar seccion de getters y setters a la guia de estilo
-refactor: extraer la logica de stock al modelo Producto
-```
 
 - Un commit hace **una** cosa. Formatear todo el proyecto y agregar una funcionalidad son
   dos commits distintos, o la revisión se vuelve imposible.
