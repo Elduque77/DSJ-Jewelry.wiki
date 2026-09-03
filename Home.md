@@ -7,9 +7,9 @@ La plataforma permite a los usuarios explorar un catálogo de joyas organizado p
 Desde el punto de vista tecnológico, la aplicación está desarrollada con PHP utilizando el framework **Laravel 12**, y emplea **MySQL** como motor de base de datos. El proyecto implementa una arquitectura **MVC** (Modelo-Vista-Controlador), complementada con las reglas y principios de arquitectura de software definidos por el equipo, y se encuentra estructurado de acuerdo con el diagrama de clases aprobado para el negocio.
 
 ## Integrantes — Grupo 3
-- Diego Alejandro Angarita Arboleda
-- Samuel Correa Velasquez
-- Juan Fernando Duque Gallego
+- Diego Alejandro Angarita Arboleda (Arquitecto)
+- Samuel Correa Velasquez (Desarrollador)
+- Juan Fernando Duque Gallego (Desarrollador)
 
 ## Documentación del proyecto
 - [Entregable](Entregable)
