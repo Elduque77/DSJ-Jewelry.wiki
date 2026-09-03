@@ -27,9 +27,3 @@ Borrar la opción que no se use.
 ## Comentarios y documentación
 
 - <!-- TODO: cuándo comentar, formato de PHPDoc, etc. -->
-
-## Si usan Laravel Pint
-
-- **Configuración usada** (`pint.json` o reglas por defecto): <!-- TODO -->
-- **Cómo se ejecuta** (comando exacto): <!-- TODO -->
-- **Cuándo se debe correr** (antes de cada commit, en CI, etc.): <!-- TODO -->
