@@ -90,3 +90,4 @@ El diagrama de clases representa el modelo de dominio del negocio para DSJ JEWEL
 ---
 
 # 4. Diagrama de arquitectura
+<img width="825" height="1138" alt="image" src="https://github.com/user-attachments/assets/141c92cd-a64f-439e-b420-b147dcd66bba" />
