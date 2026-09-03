@@ -13,16 +13,44 @@
 | Vista Blade | `recurso/accion.blade.php` | `product/show.blade.php` |
 | Migración | la que genera `artisan` | `2026_08_19_133515_create_products_table.php` |
 
-Cadenas de texto
+## Cadenas de texto
 
 - **Comillas simples por defecto**: `'Products - Online Store'`.
 - Comillas dobles solo cuando hay interpolación de variables o secuencias de escape:
   `"Hola {$user->name}"`.
 
-Controladores
+## Controladores
 
 Los controladores son **delgados**: reciben la petición, delegan en modelos o servicios, y
 devuelven una respuesta. No calculan reglas de negocio ni arman consultas complejas.
+
+## Rutas
+
+- Las rutas se declaran con **sintaxis de arreglo**, no con cadena. La cadena
+  `'App\Http\Controllers\HomeController@index'` está obsoleta desde Laravel 8, no la
+  reconoce el IDE, y no se detecta si renombras la clase:
+
+```php
+//
+Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home.index');
+```
+
+- **Toda ruta lleva `->name()`**, con el formato `recurso.accion`. En las vistas se enlaza con
+  `route('product.show', $id)` y nunca con la URL escrita a mano.
+- **Ninguna closure con lógica dentro de `routes/web.php`.** Este bloque pertenece a un
+  controlador:
+
+```php
+// ❌
+Route::get('/about', function () {
+    $data1 = 'About us - Online Store';
+    $data2 = 'About us';
+    $description = 'This is an about page ...';
+    $author = 'Developed by: Your Name';
+
+    return view('home.about')->with('title', $data1)->with('subtitle', $data2)
+        ->with('description', $description)->with('author', $author);
+})->name('home.about');
 
 ## Formato del código
 
