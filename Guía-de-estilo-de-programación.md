@@ -62,7 +62,7 @@ Route::get('/about', function () {
   los cálculos llegan resueltos desde el controlador o el modelo.
 - Los enlaces se generan con `route('product.show', $product->getId())`, y los recursos
   estáticos con `asset('css/app.css')`.
-- Indentación de 4 espacioa también en Blade.
+- Indentación de 4 espacioa en Blade.
 
 ## Comentarios
 
