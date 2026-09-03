@@ -13,11 +13,63 @@
 | Vista Blade | `recurso/accion.blade.php` | `product/show.blade.php` |
 | Migración | la que genera `artisan` | `2026_08_19_133515_create_products_table.php` |
 
+## Formato del archivo
+
+La base es [PSR-12](https://www.php-fig.org/psr/psr-12/). Casi todo lo de esta sección lo
+aplica **Laravel Pint**, que ya está instalado en el proyecto:
+
+```bash
+./vendor/bin/sail pint          # formatea todo el codigo PHP
+./vendor/bin/sail pint --test   # solo verifica; usalo antes de abrir un PR
+```
+
+Ningún commit con código PHP se sube sin haber corrido Pint antes. Si Pint y esta guía se
+contradicen en algo de formato, gana Pint.
+
+- Codificación **UTF-8 sin BOM**, saltos de línea **LF**, y un salto de línea al final del
+  archivo.
+- Indentación de **4 espacios**. Nunca tabuladores.
+- Sin espacios en blanco al final de la línea.
+- **Una sola línea en blanco** para separar bloques, nunca dos o más. Es el defecto más
+  común cuando se copia código desde un PDF.
+- Longitud de línea objetivo: 120 caracteres.
+- La llave de apertura de una clase o un método va **en su propia línea**; la de una
+  estructura de control (`if`, `foreach`) va **en la misma línea**.
+- Orden del archivo: `<?php`, línea en blanco, `namespace`, línea en blanco, bloque `use`,
+  línea en blanco, la clase.
+- Los `use` van ordenados alfabéticamente, con la capitalización exacta del namespace
+  (`App\Models`, no `app\models`) y sin importar clases del propio namespace. Un `use` de
+  una clase que ya está en el mismo namespace sobra, y escrito en minúscula rompe el
+  autoload de Composer en Linux.
+
 ## Cadenas de texto
 
 - **Comillas simples por defecto**: `'Products - Online Store'`.
 - Comillas dobles solo cuando hay interpolación de variables o secuencias de escape:
   `"Hola {$user->name}"`.
+
+## Tipado
+
+Todo parámetro y todo retorno lleva su tipo declarado. No es opcional.
+
+```php
+// Esto si
+public function show(string $id): View
+public function setPrecio(float $precio): void
+public function personalizaciones(): HasMany
+```
+
+```php
+// Esto no
+public function show(string $id) : View   // espacio de mas antes de los dos puntos
+public function setPrecio($precio)        // parametro sin tipo y retorno sin declarar
+public function save(Request $request)    // sin tipo de retorno
+```
+
+- Sin espacio antes de los dos puntos del tipo de retorno: `index(): View`, no `index() : View`.
+- Usa el tipo más específico que exista: `View`, `RedirectResponse`, `Collection`, `HasMany`.
+  Evita `mixed` y evita omitir el tipo.
+- `void` cuando el método no devuelve nada. Es un tipo, hay que escribirlo.
 
 ## Modelos: getters y setters
 
@@ -195,5 +247,37 @@ Route::get('/about', function () {
 ```php
 $table->foreign('idProducto')
     ->references('idProducto')->on('productos')
-    ->onDelete('cascade')
+    ->onDelete('cascade');
+```
 
+## Git
+
+- La rama `main` está siempre desplegable. No se trabaja directamente sobre ella.
+- Ramas de trabajo: `feature/<descripcion-corta>` y `fix/<descripcion-corta>`.
+- El asunto del commit va en imperativo, en una sola línea de máximo 72 caracteres, con
+  prefijo de tipo:
+
+```
+feat: agregar validacion de precio en el formulario de producto
+fix: corregir el namespace de Personalizacion en el modelo Producto
+docs: agregar seccion de getters y setters a la guia de estilo
+refactor: extraer la logica de stock al modelo Producto
+```
+
+- Un commit hace **una** cosa. Formatear todo el proyecto y agregar una funcionalidad son
+  dos commits distintos, o la revisión se vuelve imposible.
+- Nunca se commitea `.env`, `/vendor`, `/node_modules` ni `storage/logs`.
+
+## Lista de verificación antes de un Pull Request
+
+- [ ] `./vendor/bin/sail pint --test` pasa sin cambios pendientes
+- [ ] `./vendor/bin/sail artisan test` pasa
+- [ ] Sin líneas en blanco dobles ni espacios al final de línea
+- [ ] Todo método tiene tipados sus parámetros y su retorno
+- [ ] Sin `use` sobrantes y con la capitalización correcta del namespace
+- [ ] Los atributos del modelo son `protected` y se acceden por getters y setters
+- [ ] Las relaciones no tienen setter
+- [ ] Toda ruta nueva lleva `->name()` con el formato `recurso.accion`
+- [ ] Sin código comentado ni `dd()`, `dump()` o `var_dump()` olvidados
+- [ ] Las migraciones nuevas tienen `down()` funcional
+- [ ] El mensaje del commit sigue el formato de la sección Git
