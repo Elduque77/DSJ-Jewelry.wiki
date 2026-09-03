@@ -31,7 +31,7 @@ devuelven una respuesta. No calculan reglas de negocio ni arman consultas comple
   reconoce el IDE, y no se detecta si renombras la clase:
 
 ```php
-//
+// Esto si
 Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home.index');
 ```
 
@@ -41,7 +41,7 @@ Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home.index')
   controlador:
 
 ```php
-// ❌
+// Esto no
 Route::get('/about', function () {
     $data1 = 'About us - Online Store';
     $data2 = 'About us';
