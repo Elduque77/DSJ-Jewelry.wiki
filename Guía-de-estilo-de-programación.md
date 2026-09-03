@@ -51,7 +51,7 @@ Route::get('/about', function () {
     return view('home.about')->with('title', $data1)->with('subtitle', $data2)
         ->with('description', $description)->with('author', $author);
 })->name('home.about');
-
+```
 ## Vistas Blade
 
 - Una carpeta por recurso: `resources/views/product/index.blade.php`.
