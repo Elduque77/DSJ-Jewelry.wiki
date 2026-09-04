@@ -15,3 +15,5 @@ Desde el punto de vista tecnológico, la aplicación está desarrollada con PHP 
 - [Entregable](Entregable)
 - [Guía de estilo de programación](Guía-de-estilo-de-programación)
 - [Reglas de programación](Reglas-de-programación)
+- [Funcionalidades Interesantes](Funcionalidades-Interesantes)
+- [Pantallazos](Pantallazos)
