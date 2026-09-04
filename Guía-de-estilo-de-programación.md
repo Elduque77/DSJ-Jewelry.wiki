@@ -159,8 +159,7 @@ otra entidad o la base de datos no va en el setter.
 
 ## Modelos: getters y setters
 
-Todo atributo de un modelo se declara **`protected`** y se expone únicamente mediante un
-getter y un setter. Nada fuera del modelo lee ni escribe un atributo de forma directa.
+Todo atributo de un modelo se declara **`public`** para seguir cumpliendo con  ls democracia propuesta en el curso
 
 ```php
 // Esto si
