@@ -71,6 +71,92 @@ public function save(Request $request)    // sin tipo de retorno
   Evita `mixed` y evita omitir el tipo.
 - `void` cuando el método no devuelve nada. Es un tipo, hay que escribirlo.
 
+## Principios de diseño
+
+Antes que cualquier regla de formato, el código de DSJ Jewelry se escribe siguiendo los
+principios **SOLID** y **KISS**. Una clase que los incumple no pasa revisión aunque esté
+perfectamente formateada e indentada.
+
+### SOLID
+
+**S — Responsabilidad única.** Cada clase tiene una sola razón para cambiar. Un modelo
+representa una entidad del dominio y su comportamiento; un controlador traduce peticiones
+HTTP en respuestas; una migración define un esquema. Si un controlador además calcula
+precios y arma consultas, tiene tres razones para cambiar y hay que repartirlo.
+
+**O — Abierto/cerrado.** Las clases se extienden sin modificarlas. Antes de agregar un `if`
+más a un método que ya funciona, evalúa si esa variación pertenece a una clase aparte. Si
+mañana aparecen más tipos de personalización de joyas, se modelan como entidades o
+estrategias nuevas, no como una cadena de `if` dentro del método de cálculo de precio.
+
+**L — Sustitución de Liskov.** Toda subclase debe poder usarse donde se espera su clase
+padre sin romper nada. Si una subclase tiene que lanzar una excepción en un método heredado
+porque "ese caso no aplica", la jerarquía está mal planteada y hay que rehacerla.
+
+**I — Segregación de interfaces.** Es mejor tener varias interfaces pequeñas que una grande
+que obligue a implementar métodos vacíos. En Laravel esto aplica sobre todo a los traits:
+un trait que obliga a la clase que lo usa a definir métodos que no necesita está mal cortado.
+
+**D — Inversión de dependencias.** Se depende de abstracciones, no de implementaciones
+concretas. Las dependencias se declaran en la firma del constructor o del método y las
+inyecta el contenedor de Laravel; no se instancian con `new` dentro del método, porque eso
+amarra la clase a una implementación y la vuelve imposible de probar.
+
+### KISS: los getters y los setters se mantienen simples
+
+*Keep It Simple, Stupid*: entre dos soluciones que funcionan, la correcta es la más simple.
+Se prefiere siempre el código legible al código ingenioso.
+
+Donde este principio se aplica de forma más estricta es en los getters y los setters:
+
+> **Un getter devuelve un atributo. Un setter le asigna un valor. Nada más.**
+
+- Un getter **no** consulta la base de datos, **no** recorre colecciones, **no** formatea
+  texto para mostrarlo y **no** lanza excepciones.
+- Un setter **no** guarda con `save()`, **no** dispara eventos y **no** consulta otras
+  entidades.
+- Ninguno de los dos recibe parámetros adicionales ni banderas booleanas que cambien su
+  comportamiento.
+- Si un getter o un setter necesita más de tres líneas, deja de ser un getter o un setter.
+- Un getter o un setter no lleva comentarios explicativos: si hace falta explicarlo, es que
+  ya no es simple.
+
+```php
+// Esto si
+public function getPrecio(): float
+{
+    return $this->attributes['precio'];
+}
+```
+
+```php
+// Esto no
+public function getPrecio(bool $conImpuesto = false): float
+{
+    $precio = $this->attributes['precio'];
+
+    if ($conImpuesto) {
+        $precio = $precio * 1.19;
+    }
+
+    return round($precio, 2);
+}
+```
+
+El segundo método no es un getter: es un cálculo de negocio disfrazado con nombre de getter.
+Va en un método aparte, con un nombre que diga lo que realmente hace, y el getter se queda
+como estaba:
+
+```php
+// Esto si
+public function calcularPrecioConImpuesto(): float
+```
+
+La única excepción admitida en un setter es una comprobación directa del valor que recibe,
+cuando replica una restricción de la propia columna: por ejemplo, verificar que la
+calificación de una reseña esté entre 1 y 5. Cualquier validación que necesite consultar
+otra entidad o la base de datos no va en el setter.
+
 ## Modelos: getters y setters
 
 Todo atributo de un modelo se declara **`protected`** y se expone únicamente mediante un
