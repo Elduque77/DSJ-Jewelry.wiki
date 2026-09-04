@@ -1,4 +1,4 @@
-# Guía de estilo de programación — DSJ Jewelry
+# Guía de estilo de programación
 
 | Elemento | Convención | Ejemplo |
 |---|---|---|
@@ -157,43 +157,30 @@ cuando replica una restricción de la propia columna: por ejemplo, verificar que
 calificación de una reseña esté entre 1 y 5. Cualquier validación que necesite consultar
 otra entidad o la base de datos no va en el setter.
 
-## Modelos: un modelo por archivo
+## Modelos: getters y setters
 
-Cada clase de modelo vive en su propio archivo, con el mismo nombre que la clase:
-`app/Models/Producto.php` contiene únicamente la clase `Producto`. Nunca se declaran dos o
-más modelos en el mismo archivo, ni siquiera modelos pequeños o auxiliares.
-
-## Modelos: atributos públicos
-
-Las propiedades de configuración del modelo (`$primaryKey`, `$table`, `$fillable`,
-`$hidden`, etc.) se declaran **`public`**, nunca `protected`:
+Todo atributo de un modelo se declara **`public`** para seguir cumpliendo con  ls democracia propuesta en el curso
 
 ```php
 // Esto si
-public $primaryKey = 'idProducto';
-
-public $fillable = [
-    'nombre',
-    'descripcion',
-];
+public $fillable = ['nombre', 'descripcion'];
+$precio = $producto->precio;
+$precio = $producto['precio'];
 ```
 
 ```php
 // Esto no
-protected $primaryKey = 'idProducto';
-
-protected $fillable = [
-    'nombre',
-    'descripcion',
-];
+protected $fillable = ['nombre', 'descripcion'];
+$precio = $producto->getPrecio();
 ```
 
-## Modelos: getters y setters
+### Reglas del par getter/setter
 
-A pesar de que las propiedades de configuración son públicas, **el dato del modelo nunca se
-lee ni se escribe accediendo directo a la propiedad mágica de Eloquent**. Todo atributo de
-negocio se expone con su par de getter y setter, y ambos acceden siempre al arreglo de
-atributos (`$this->attributes[...]`), nunca a `$this->nombre` directamente:
+- El nombre es `get` o `set` seguido del atributo en `PascalCase`: el atributo
+  `precioAdicional` se expone con `getPrecioAdicional()` y `setPrecioAdicional()`.
+- El getter **no recibe parámetros** y declara siempre su tipo de retorno.
+- El setter recibe **un solo parámetro tipado** y devuelve `void`.
+- Ambos acceden al arreglo de atributos, nunca a la propiedad mágica.
 
 ```php
 // Esto si
@@ -206,24 +193,21 @@ public function setPrecio(float $precio): void
 {
     $this->attributes['precio'] = $precio;
 }
-
-$precio = $producto->getPrecio();
-$producto->setPrecio(120000.0);
 ```
 
 ```php
 // Esto no
-$precio = $producto->precio;          // propiedad magica, se salta el getter
-$producto->precio = 120000.0;         // propiedad magica, se salta el setter
+public function getPrecio()             // sin tipo de retorno
+{
+    return $this->precio;               // no pasa por attributes[]
+}
+
+public function setPrecio($precio)      // parametro sin tipo y sin void
+{
+    $this->precio = $precio;
+}
 ```
 
-### Reglas del par getter/setter
-
-- El nombre es `get` o `set` seguido del atributo en `PascalCase`: el atributo
-  `precioAdicional` se expone con `getPrecioAdicional()` y `setPrecioAdicional()`.
-- El getter **no recibe parámetros** y declara siempre su tipo de retorno.
-- El setter recibe **un solo parámetro tipado** y devuelve `void`.
-- Ambos acceden al arreglo de atributos, nunca a la propiedad mágica.
 - Los atributos que administra la base de datos **no llevan setter**: `id`, `created_at` y
   `updated_at` tienen getter, nunca setter.
 - Un método que empieza por `get` no modifica el objeto, y uno que empieza por `set` no
@@ -285,40 +269,6 @@ lleva el nombre correcto de la entidad:
 Los controladores son **delgados**: reciben la petición, delegan en modelos o servicios, y
 devuelven una respuesta. No calculan reglas de negocio ni arman consultas complejas.
 
-**Toda ruta ejecuta un controlador.** Ninguna ruta resuelve lógica por su cuenta: ni una
-consulta, ni un cálculo, ni una condición. Si algo necesita lógica, se mueve al controlador
-correspondiente (ver la sección Rutas).
-
-### Datos hacia la vista: siempre en un arreglo
-
-Los datos que un controlador envía a una vista se agrupan en **un solo arreglo asociativo**,
-nunca se encadenan sueltos con `->with()` ni se pasan como argumentos independientes:
-
-```php
-// Esto si
-public function show(string $id): View
-{
-    $producto = Producto::findOrFail($id);
-
-    return view('producto.show', [
-        'producto' => $producto,
-        'personalizaciones' => $producto->getPersonalizaciones(),
-    ]);
-}
-```
-
-```php
-// Esto no
-public function show(string $id): View
-{
-    $producto = Producto::findOrFail($id);
-
-    return view('producto.show')
-        ->with('producto', $producto)
-        ->with('personalizaciones', $producto->getPersonalizaciones());
-}
-```
-
 ## Rutas
 
 - Las rutas se declaran con **sintaxis de arreglo**, no con cadena. La cadena
@@ -337,9 +287,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home.index');
 
 - **Toda ruta lleva `->name()`**, con el formato `recurso.accion`. En las vistas se enlaza con
   `route('product.show', $id)` y nunca con la URL escrita a mano.
-- **Ninguna closure con lógica dentro de `routes/web.php`.** Toda ruta apunta a un método de
-  controlador; si hoy la ruta parece simple, mañana deja de serlo, y una closure con lógica
-  de negocio no se puede probar ni reutilizar:
+- **Ninguna closure con lógica dentro de `routes/web.php`.** Este bloque pertenece a un
+  controlador:
 
 ```php
 // Esto no
@@ -353,12 +302,6 @@ Route::get('/about', function () {
         ->with('description', $description)->with('author', $author);
 })->name('home.about');
 ```
-
-```php
-// Esto si
-Route::get('/about', [HomeController::class, 'about'])->name('home.about');
-```
-
 ## Vistas Blade
 
 - Una carpeta por recurso: `resources/views/product/index.blade.php`.
@@ -369,7 +312,7 @@ Route::get('/about', [HomeController::class, 'about'])->name('home.about');
   los cálculos llegan resueltos desde el controlador o el modelo.
 - Los enlaces se generan con `route('product.show', $product->getId())`, y los recursos
   estáticos con `asset('css/app.css')`.
-- Indentación de 4 espacios en Blade.
+- Indentación de 4 espacioa en Blade.
 
 ## Comentarios
 
@@ -398,7 +341,8 @@ $table->foreign('idProducto')
 - La rama `main` está siempre desplegable. No se trabaja directamente sobre ella.
 - Ramas de trabajo: `una por cada integrante`
 - El asunto del commit va en imperativo, en una sola línea de máximo 72 caracteres, con
-  prefijo de tipo.
+  prefijo de tipo:
+
 - Un commit hace **una** cosa. Formatear todo el proyecto y agregar una funcionalidad son
   dos commits distintos, o la revisión se vuelve imposible.
 - Nunca se commitea `.env`, `/vendor`, `/node_modules` ni `storage/logs`.
@@ -410,13 +354,8 @@ $table->foreign('idProducto')
 - [ ] Sin líneas en blanco dobles ni espacios al final de línea
 - [ ] Todo método tiene tipados sus parámetros y su retorno
 - [ ] Sin `use` sobrantes y con la capitalización correcta del namespace
-- [ ] Cada modelo está en su propio archivo
-- [ ] Las propiedades de configuración del modelo (`$fillable`, `$primaryKey`, etc.) son `public`
-- [ ] Los atributos de negocio se leen y se escriben solo por getters y setters, nunca por
-      la propiedad mágica
+- [ ] Los atributos del modelo son `protected` y se acceden por getters y setters
 - [ ] Las relaciones no tienen setter
-- [ ] Ninguna ruta ejecuta lógica directamente: toda ruta apunta a un controlador
-- [ ] Los datos hacia la vista van agrupados en un solo arreglo, no con `->with()` encadenado
 - [ ] Toda ruta nueva lleva `->name()` con el formato `recurso.accion`
 - [ ] Sin código comentado ni `dd()`, `dump()` o `var_dump()` olvidados
 - [ ] Las migraciones nuevas tienen `down()` funcional
