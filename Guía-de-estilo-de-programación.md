@@ -77,21 +77,17 @@ Todo atributo de un modelo se declara **`protected`** y se expone únicamente me
 getter y un setter. Nada fuera del modelo lee ni escribe un atributo de forma directa.
 
 ```php
-// Esto no
+// Esto si
 public $fillable = ['nombre', 'descripcion'];
 $precio = $producto->precio;
 $precio = $producto['precio'];
 ```
 
 ```php
-// Esto si
+// Esto no
 protected $fillable = ['nombre', 'descripcion'];
 $precio = $producto->getPrecio();
 ```
-
-Que `$fillable` sea `protected` no es un capricho de estilo: es la lista blanca que protege
-contra la asignación masiva. Declarada `public`, cualquier código externo puede reescribirla
-en tiempo de ejecución y anular esa protección.
 
 ### Reglas del par getter/setter
 
@@ -195,8 +191,13 @@ devuelven una respuesta. No calculan reglas de negocio ni arman consultas comple
   reconoce el IDE, y no se detecta si renombras la clase:
 
 ```php
-// Esto si
+// Esto no
 Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home.index');
+```
+
+```php
+// Esto si
+Route::get('/', [HomeController::class, 'index'])->name('home.index');
 ```
 
 - **Toda ruta lleva `->name()`**, con el formato `recurso.accion`. En las vistas se enlaza con
