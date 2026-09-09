@@ -1,362 +1,162 @@
 # Guía de estilo de programación
 
-| Elemento | Convención | Ejemplo |
+Esta página define **cómo se escribe** el código de DSJ Jewelry: formato, nombres y
+comentarios. Las **reglas de arquitectura y de uso de Laravel** (qué está permitido y qué no
+en controladores, rutas, vistas, modelos…) están en
+[Reglas de programación](Reglas-de-programación).
+
+El formato lo aplica una herramienta, no las personas: usamos **Laravel Pint**. Lo que Pint
+no puede decidir (nombres, idioma, comentarios) está definido más abajo y es responsabilidad
+de quien escribe el código.
+
+---
+
+## 1. Formato automático con Laravel Pint
+
+Pint es el formateador oficial de Laravel (un envoltorio sobre PHP-CS-Fixer). Ya viene
+instalado en el proyecto como dependencia de desarrollo (`laravel/pint` en la sección
+`require-dev` de `composer.json`), así que **no hay que instalar nada**: basta con haber
+ejecutado `composer install`.
+
+### 1.1 Comandos
+
+| Comando | Qué hace | Cuándo se usa |
 |---|---|---|
-| Clase, interfaz, trait, enum | `PascalCase`, **singular** | `Product`, `ProductController` |
-| Método y función | `camelCase`, verbo | `getPrice()`, `calcularSubtotal()` |
-| Variable y propiedad | `camelCase` | `$viewData`, `$precioUnitario` |
-| Constante | `MAYUSCULAS_CON_GUION_BAJO` | `ESTADO_PENDIENTE` |
-| Tabla | `snake_case`, **plural** | `products`, `detalle_compras` |
-| Columna | `snake_case` | `product_id`, `created_at` |
-| Clave foránea | `<tabla_singular>_id` | `product_id` |
-| Ruta con nombre | `recurso.accion` | `product.index`, `product.show` |
-| Vista Blade | `recurso/accion.blade.php` | `product/show.blade.php` |
-| Migración | la que genera `artisan` | `2026_08_19_133515_create_products_table.php` |
+| `./vendor/bin/pint` | Formatea todo el proyecto y **modifica** los archivos | Antes de cada commit |
+| `./vendor/bin/pint --test` | Solo revisa; no modifica nada. Sale con error si algo está mal formateado | Antes del push y en revisión de código |
+| `./vendor/bin/pint --dirty` | Formatea solo los archivos modificados según Git | Uso diario, es el más rápido |
+| `./vendor/bin/pint -v` | Muestra qué regla corrigió en cada archivo | Para entender por qué cambió algo |
+| `./vendor/bin/pint app/Models/Producto.php` | Formatea un archivo o carpeta puntual | Cambios pequeños |
 
-## Formato del archivo
+En Windows sin WSL el ejecutable es `vendor\bin\pint`.
 
-La base es [PSR-12](https://www.php-fig.org/psr/psr-12/). Casi todo lo de esta sección lo
-aplica **Laravel Pint**, que ya está instalado en el proyecto:
+### 1.2 Flujo de trabajo obligatorio
+
+1. Se programa la funcionalidad.
+2. Antes de hacer commit se ejecuta:
 
 ```bash
-./vendor/bin/sail pint          # formatea todo el codigo PHP
-./vendor/bin/sail pint --test   # solo verifica; usalo antes de abrir un PR
+./vendor/bin/pint --dirty
 ```
 
-Ningún commit con código PHP se sube sin haber corrido Pint antes. Si Pint y esta guía se
-contradicen en algo de formato, gana Pint.
+3. Se revisa con `git diff` que Pint solo cambió formato y nada más.
+4. Se hace commit **con los cambios de Pint incluidos**.
+5. Antes del push se verifica que el proyecto está limpio:
 
-- Codificación **UTF-8 sin BOM**, saltos de línea **LF**, y un salto de línea al final del
-  archivo.
-- Indentación de **4 espacios**. Nunca tabuladores.
-- Sin espacios en blanco al final de la línea.
-- **Una sola línea en blanco** para separar bloques, nunca dos o más. Es el defecto más
-  común cuando se copia código desde un PDF.
-- Longitud de línea objetivo: 120 caracteres.
-- La llave de apertura de una clase o un método va **en su propia línea**; la de una
-  estructura de control (`if`, `foreach`) va **en la misma línea**.
-- Orden del archivo: `<?php`, línea en blanco, `namespace`, línea en blanco, bloque `use`,
-  línea en blanco, la clase.
-- Los `use` van ordenados alfabéticamente, con la capitalización exacta del namespace
-  (`App\Models`, no `app\models`) y sin importar clases del propio namespace. Un `use` de
-  una clase que ya está en el mismo namespace sobra, y escrito en minúscula rompe el
-  autoload de Composer en Linux.
+```bash
+./vendor/bin/pint --test
+```
 
-## Cadenas de texto
+Si `--test` falla, no se hace push: se corre `./vendor/bin/pint` y se corrige.
 
-- **Comillas simples por defecto**: `'Products - Online Store'`.
+### 1.3 Reglas que impone Pint
+
+Usamos el preset **`laravel`**, que es el que trae Pint por defecto. Con él no hay que
+discutir en las revisiones de código sobre:
+
+- Indentación de **4 espacios**, nunca tabulaciones.
+- Llave de apertura de clase en línea nueva; la de métodos y funciones también.
+- Un espacio alrededor de operadores (`$total = $precio * $cantidad;`).
+- Sin espacios en blanco al final de línea y con salto de línea final en el archivo.
+- Imports (`use`) ordenados alfabéticamente y sin imports sin usar.
+- `<?php` de apertura siempre presente y **sin `?>` de cierre** en archivos PHP.
+- Comas finales en arreglos multilínea.
+
+Estas mismas reglas de espacios y fin de archivo están replicadas en `.editorconfig`, para
+que el editor ya escriba bien mientras se programa.
+
+### 1.4 Configuración compartida
+
+Si el equipo decide cambiar alguna regla, **no se cambia en el editor de cada quien**: se
+crea o edita el archivo `pint.json` en la raíz del proyecto y se versiona en Git, de modo que
+todos formateen igual.
+
+```json
+{
+    "preset": "laravel"
+}
+```
+
+Cualquier cambio a `pint.json` se acuerda en equipo antes de subirse, porque reformatea el
+proyecto completo y ensucia los diffs de los demás.
+
+### 1.5 Lo que Pint NO hace
+
+Pint arregla el formato; no arregla el diseño. **No** renombra variables, **no** parte
+métodos largos, **no** saca lógica de un controlador y **no** valida las reglas de la página
+[Reglas de programación](Reglas-de-programación). Que Pint pase no significa que el código
+esté bien: significa que está bien formateado.
+
+---
+
+## 2. Convenciones de nombres
+
+| Elemento | Convención | Ejemplo |
+|---|---|---|
+| Clase, interfaz, trait, enum | `PascalCase`, **singular** | `Producto`, `ProductoController` |
+| Método y función | `camelCase`, empieza por verbo | `getPrecio()`, `calcularSubtotal()` |
+| Variable y propiedad | `camelCase` | `$viewData`, `$precioUnitario` |
+| Constante | `MAYUSCULAS_CON_GUION_BAJO` | `ESTADO_PENDIENTE` |
+| Tabla | `snake_case`, **plural** | `productos`, `detalle_compras` |
+| Columna | minúsculas, una sola palabra cuando se pueda | `nombre`, `precio`, `stock` |
+| Clave primaria y foránea | `id<Entidad>` en `PascalCase` tras el `id` | `idProducto`, `idCategoria` |
+| Ruta con nombre | `recurso.accion` | `producto.index`, `producto.show` |
+| Vista Blade | `recurso/accion.blade.php` | `producto/show.blade.php` |
+| Migración | la que genera `artisan` | `2026_09_02_194156_create_productos_table.php` |
+| Controlador | `<Entidad>Controller`, singular | `ProductoController` |
+| Archivo de clase | igual al nombre de la clase (PSR-4) | `app/Models/Producto.php` |
+
+**Idioma:** el dominio del negocio se nombra en **español** (`Producto`, `precio`,
+`consultarDisponibilidad()`), porque así están el diagrama de clases y la base de datos. Lo
+que es propio del framework se deja como Laravel lo genera (`index`, `store`, `created_at`).
+Lo que no se acepta es mezclar los dos idiomas dentro de la misma clase.
+
+---
+
+## 3. Cadenas de texto
+
+- **Comillas simples por defecto**: `'Productos - DSJ Jewelry'`.
 - Comillas dobles solo cuando hay interpolación de variables o secuencias de escape:
-  `"Hola {$user->name}"`.
+  `"Hola {$cliente->getNombre()}"`.
+- Nada de concatenar con `.` cuando la interpolación se lee mejor.
 
-## Tipado
+---
 
-Todo parámetro y todo retorno lleva su tipo declarado. No es opcional.
-
-```php
-// Esto si
-public function show(string $id): View
-public function setPrecio(float $precio): void
-public function personalizaciones(): HasMany
-```
-
-```php
-// Esto no
-public function show(string $id) : View   // espacio de mas antes de los dos puntos
-public function setPrecio($precio)        // parametro sin tipo y retorno sin declarar
-public function save(Request $request)    // sin tipo de retorno
-```
-
-- Sin espacio antes de los dos puntos del tipo de retorno: `index(): View`, no `index() : View`.
-- Usa el tipo más específico que exista: `View`, `RedirectResponse`, `Collection`, `HasMany`.
-  Evita `mixed` y evita omitir el tipo.
-- `void` cuando el método no devuelve nada. Es un tipo, hay que escribirlo.
-
-## Principios de diseño
-
-Antes que cualquier regla de formato, el código de DSJ Jewelry se escribe siguiendo los
-principios **SOLID** y **KISS**. Una clase que los incumple no pasa revisión aunque esté
-perfectamente formateada e indentada.
-
-### SOLID
-
-**S — Responsabilidad única.** Cada clase tiene una sola razón para cambiar. Un modelo
-representa una entidad del dominio y su comportamiento; un controlador traduce peticiones
-HTTP en respuestas; una migración define un esquema. Si un controlador además calcula
-precios y arma consultas, tiene tres razones para cambiar y hay que repartirlo.
-
-**O — Abierto/cerrado.** Las clases se extienden sin modificarlas. Antes de agregar un `if`
-más a un método que ya funciona, evalúa si esa variación pertenece a una clase aparte. Si
-mañana aparecen más tipos de personalización de joyas, se modelan como entidades o
-estrategias nuevas, no como una cadena de `if` dentro del método de cálculo de precio.
-
-**L — Sustitución de Liskov.** Toda subclase debe poder usarse donde se espera su clase
-padre sin romper nada. Si una subclase tiene que lanzar una excepción en un método heredado
-porque "ese caso no aplica", la jerarquía está mal planteada y hay que rehacerla.
-
-**I — Segregación de interfaces.** Es mejor tener varias interfaces pequeñas que una grande
-que obligue a implementar métodos vacíos. En Laravel esto aplica sobre todo a los traits:
-un trait que obliga a la clase que lo usa a definir métodos que no necesita está mal cortado.
-
-**D — Inversión de dependencias.** Se depende de abstracciones, no de implementaciones
-concretas. Las dependencias se declaran en la firma del constructor o del método y las
-inyecta el contenedor de Laravel; no se instancian con `new` dentro del método, porque eso
-amarra la clase a una implementación y la vuelve imposible de probar.
-
-### KISS: los getters y los setters se mantienen simples
-
-*Keep It Simple, Stupid*: entre dos soluciones que funcionan, la correcta es la más simple.
-Se prefiere siempre el código legible al código ingenioso.
-
-Donde este principio se aplica de forma más estricta es en los getters y los setters:
-
-> **Un getter devuelve un atributo. Un setter le asigna un valor. Nada más.**
-
-- Un getter **no** consulta la base de datos, **no** recorre colecciones, **no** formatea
-  texto para mostrarlo y **no** lanza excepciones.
-- Un setter **no** guarda con `save()`, **no** dispara eventos y **no** consulta otras
-  entidades.
-- Ninguno de los dos recibe parámetros adicionales ni banderas booleanas que cambien su
-  comportamiento.
-- Si un getter o un setter necesita más de tres líneas, deja de ser un getter o un setter.
-- Un getter o un setter no lleva comentarios explicativos: si hace falta explicarlo, es que
-  ya no es simple.
-
-```php
-// Esto si
-public function getPrecio(): float
-{
-    return $this->attributes['precio'];
-}
-```
-
-```php
-// Esto no
-public function getPrecio(bool $conImpuesto = false): float
-{
-    $precio = $this->attributes['precio'];
-
-    if ($conImpuesto) {
-        $precio = $precio * 1.19;
-    }
-
-    return round($precio, 2);
-}
-```
-
-El segundo método no es un getter: es un cálculo de negocio disfrazado con nombre de getter.
-Va en un método aparte, con un nombre que diga lo que realmente hace, y el getter se queda
-como estaba:
-
-```php
-// Esto si
-public function calcularPrecioConImpuesto(): float
-```
-
-La única excepción admitida en un setter es una comprobación directa del valor que recibe,
-cuando replica una restricción de la propia columna: por ejemplo, verificar que la
-calificación de una reseña esté entre 1 y 5. Cualquier validación que necesite consultar
-otra entidad o la base de datos no va en el setter.
-
-## Modelos: getters y setters
-
-Todo atributo de un modelo se declara **`public`** para seguir cumpliendo con  ls democracia propuesta en el curso
-
-```php
-// Esto si
-public $fillable = ['nombre', 'descripcion'];
-$precio = $producto->precio;
-$precio = $producto['precio'];
-```
-
-```php
-// Esto no
-protected $fillable = ['nombre', 'descripcion'];
-$precio = $producto->getPrecio();
-```
-
-### Reglas del par getter/setter
-
-- El nombre es `get` o `set` seguido del atributo en `PascalCase`: el atributo
-  `precioAdicional` se expone con `getPrecioAdicional()` y `setPrecioAdicional()`.
-- El getter **no recibe parámetros** y declara siempre su tipo de retorno.
-- El setter recibe **un solo parámetro tipado** y devuelve `void`.
-- Ambos acceden al arreglo de atributos, nunca a la propiedad mágica.
-
-```php
-// Esto si
-public function getPrecio(): float
-{
-    return $this->attributes['precio'];
-}
-
-public function setPrecio(float $precio): void
-{
-    $this->attributes['precio'] = $precio;
-}
-```
-
-```php
-// Esto no
-public function getPrecio()             // sin tipo de retorno
-{
-    return $this->precio;               // no pasa por attributes[]
-}
-
-public function setPrecio($precio)      // parametro sin tipo y sin void
-{
-    $this->precio = $precio;
-}
-```
-
-- Los atributos que administra la base de datos **no llevan setter**: `id`, `created_at` y
-  `updated_at` tienen getter, nunca setter.
-- Un método que empieza por `get` no modifica el objeto, y uno que empieza por `set` no
-  devuelve datos. Si un método necesita hacer las dos cosas no es un getter ni un setter:
-  dale un nombre de negocio, como `actualizarStock()` o `consultarDisponibilidad()`.
-- El nombre debe decir la verdad sobre lo que devuelve. Si `calcularPrecioAdicional()`
-  devuelve el precio del producto más el adicional, entonces se llama `calcularPrecioTotal()`.
-
-### Getters de relaciones
-
-El método de la relación devuelve el tipo de Eloquent; el getter devuelve el resultado.
-
-```php
-// Esto si
-public function personalizaciones(): HasMany
-{
-    return $this->hasMany(Personalizacion::class, 'idProducto', 'idProducto');
-}
-
-public function getPersonalizaciones(): Collection
-{
-    return $this->personalizaciones;
-}
-```
-
-**Una relación no lleva setter.** Asignar sobre el nombre de una relación solo pisa la
-colección que ya está cargada en memoria: no guarda nada en la base de datos y deja al
-objeto mintiendo sobre su propio estado.
-
-```php
-// Esto no
-public function setPersonalizaciones(Collection $personalizaciones): void
-{
-    $this->personalizaciones = $personalizaciones;
-}
-```
-
-Para asociar registros se usan los métodos de la relación (`save()`, `saveMany()`,
-`create()`) o se asigna la clave foránea en el modelo hijo.
-
-### Documentación
-
-El docblock del modelo enumera los atributos que tienen getter y setter, con su tipo, y
-lleva el nombre correcto de la entidad:
-
-```php
-/**
- * ATRIBUTOS DE PRODUCTO
- * $this->attributes['idProducto'] - int - clave primaria del producto
- * $this->attributes['nombre'] - string - nombre del producto
- * $this->attributes['precio'] - decimal - precio unitario sin personalizaciones
- * $this->attributes['stock'] - int - unidades disponibles
- * $this->personalizaciones - Collection - opciones de personalizacion asociadas
- */
-```
-
-## Controladores
-
-Los controladores son **delgados**: reciben la petición, delegan en modelos o servicios, y
-devuelven una respuesta. No calculan reglas de negocio ni arman consultas complejas.
-
-## Rutas
-
-- Las rutas se declaran con **sintaxis de arreglo**, no con cadena. La cadena
-  `'App\Http\Controllers\HomeController@index'` está obsoleta desde Laravel 8, no la
-  reconoce el IDE, y no se detecta si renombras la clase:
-
-```php
-// Esto no
-Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home.index');
-```
-
-```php
-// Esto si
-Route::get('/', [HomeController::class, 'index'])->name('home.index');
-```
-
-- **Toda ruta lleva `->name()`**, con el formato `recurso.accion`. En las vistas se enlaza con
-  `route('product.show', $id)` y nunca con la URL escrita a mano.
-- **Ninguna closure con lógica dentro de `routes/web.php`.** Este bloque pertenece a un
-  controlador:
-
-```php
-// Esto no
-Route::get('/about', function () {
-    $data1 = 'About us - Online Store';
-    $data2 = 'About us';
-    $description = 'This is an about page ...';
-    $author = 'Developed by: Your Name';
-
-    return view('home.about')->with('title', $data1)->with('subtitle', $data2)
-        ->with('description', $description)->with('author', $author);
-})->name('home.about');
-```
-## Vistas Blade
-
-- Una carpeta por recurso: `resources/views/product/index.blade.php`.
-- Toda vista extiende un layout: `@extends('layouts.app')`.
-- Se imprime siempre con `{{ }}`, que escapa el HTML. `{!! !!}` solo con contenido de
-  confianza y con un comentario que justifique por qué.
-- **Cero lógica de negocio en la vista.** Como mucho un `@if` o un `@foreach` de presentación;
-  los cálculos llegan resueltos desde el controlador o el modelo.
-- Los enlaces se generan con `route('product.show', $product->getId())`, y los recursos
-  estáticos con `asset('css/app.css')`.
-- Indentación de 4 espacioa en Blade.
-
-## Comentarios
+## 4. Comentarios y documentación
 
 - El código explica **qué** hace; el comentario explica **por qué**. Un comentario que
   repite la línea siguiente sobra.
-- Comentarios en el idioma del proyecto, y consistentes: no la mitad en inglés y la mitad
+- Comentarios en el idioma del proyecto y consistentes: no la mitad en inglés y la mitad
   en español.
-- Docblock en todo método cuya intención no sea obvia por la firma, y en todo modelo.
-
-## Migraciones y base de datos
-
-- Una migración por tabla, con el nombre que genera `php artisan make:migration`.
-- **Nunca se edita una migración que ya está en `main`.** Si el esquema cambia, se crea una
-  migración nueva. Editar una ya aplicada rompe la base de datos de todos los demás.
-- Toda migración implementa `down()` de forma que revierta realmente `up()`.
-- Las claves foráneas se declaran explícitas, con su comportamiento en borrado:
+- Docblock en todo método cuya intención no sea obvia por su firma, y en todo modelo:
 
 ```php
-$table->foreign('idProducto')
-    ->references('idProducto')->on('productos')
-    ->onDelete('cascade');
+/**
+ * Descuenta del stock la cantidad comprada y persiste el cambio.
+ * Se llama al confirmar la compra, nunca al agregar al carrito.
+ */
+public function actualizarStock(int $cantidad): void
 ```
 
-## Git
+- **No se sube código comentado.** Para eso está el historial de Git.
+- Nada de `dd()`, `dump()`, `var_dump()` ni `console.log()` olvidados en un commit.
 
-- La rama `main` está siempre desplegable. No se trabaja directamente sobre ella.
-- Ramas de trabajo: `una por cada integrante`
-- El asunto del commit va en imperativo, en una sola línea de máximo 72 caracteres, con
-  prefijo de tipo:
+---
 
-- Un commit hace **una** cosa. Formatear todo el proyecto y agregar una funcionalidad son
-  dos commits distintos, o la revisión se vuelve imposible.
-- Nunca se commitea `.env`, `/vendor`, `/node_modules` ni `storage/logs`.
+## 5. Tipado
 
-## Lista de verificación antes de un Pull Request
+- Todo método declara **tipo de parámetros y tipo de retorno**:
+  `public function getPrecio(): float`.
+- Los métodos que no devuelven nada se declaran `: void`.
+- Las relaciones Eloquent se tipan con su clase: `: BelongsTo`, `: HasMany`.
 
-- [ ] `./vendor/bin/sail pint --test` pasa sin cambios pendientes
-- [ ] `./vendor/bin/sail artisan test` pasa
-- [ ] Sin líneas en blanco dobles ni espacios al final de línea
-- [ ] Todo método tiene tipados sus parámetros y su retorno
-- [ ] Sin `use` sobrantes y con la capitalización correcta del namespace
-- [ ] Los atributos del modelo son `protected` y se acceden por getters y setters
-- [ ] Las relaciones no tienen setter
-- [ ] Toda ruta nueva lleva `->name()` con el formato `recurso.accion`
-- [ ] Sin código comentado ni `dd()`, `dump()` o `var_dump()` olvidados
-- [ ] Las migraciones nuevas tienen `down()` funcional
-- [ ] El mensaje del commit sigue el formato de la sección Git
+---
+
+## 6. Antes de cada push
+
+```bash
+./vendor/bin/pint --test
+```
+
+Si sale limpio, el formato está bien. Si además el cambio respeta
+[Reglas de programación](Reglas-de-programación), se puede hacer push.
