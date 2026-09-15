@@ -1,5 +1,3 @@
-# Reglas de programación
-
 Reglas obligatorias para escribir código en DSJ Jewelry. Aquí está **qué se puede y qué no se
 puede hacer**; el formato y los nombres están en
 [Guía de estilo de programación](Guía-de-estilo-de-programación).
