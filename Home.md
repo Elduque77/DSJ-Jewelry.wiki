@@ -16,4 +16,4 @@ Desde el punto de vista tecnológico, la aplicación está desarrollada con PHP 
 - [Guía de estilo de programación](Guía-de-estilo-de-programación)
 - [Reglas de programación](Reglas-de-programación)
 - [Funcionalidades Interesantes](Funcionalidades-Interesantes)
-- [Pantallazos](Pantallazos)
+- [Pantallazos Secciones Importantes](Pantallazos-Secciones-Importantes)
