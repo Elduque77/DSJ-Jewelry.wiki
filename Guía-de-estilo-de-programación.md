@@ -1,5 +1,3 @@
-# Guía de estilo de programación
-
 Esta página define **cómo se escribe** el código de DSJ Jewelry: formato, nombres y
 comentarios. Las **reglas de arquitectura y de uso de Laravel** (qué está permitido y qué no
 en controladores, rutas, vistas, modelos…) están en
