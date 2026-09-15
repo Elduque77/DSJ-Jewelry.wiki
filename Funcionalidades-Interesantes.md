@@ -1,5 +1,9 @@
-# Buscar productos
-Le permite al usuario ingresar caracteres en un formulario y el sistema busca coincidencias de los caracteres ingresados con los nombre de los producto existentes
-<img width="1047" height="456" alt="image" src="https://github.com/user-attachments/assets/9a554430-857b-4402-837d-8354b85da5d2" />
+## 🔍 Búsqueda de Productos
 
-La funcionalidad se implementa en el archivo resources/views/cliente/home.blade.php y la implementacion empieza con el formulario de la linea 8
+Esta funcionalidad permite al usuario ingresar términos o caracteres en un campo de búsqueda. El sistema procesa la solicitud en tiempo real y devuelve las coincidencias exactas o parciales basándose en los nombres de los productos disponibles en el catálogo.
+
+![Búsqueda de Productos](https://github.com/user-attachments/assets/9a554430-857b-4402-837d-8354b85da5d2)
+
+> **⚙️ Detalles de Implementación**
+> * **Archivo:** `resources/views/cliente/home.blade.php`
+> * **Ubicación:** La estructura del formulario de búsqueda inicia en la **línea 8**.
