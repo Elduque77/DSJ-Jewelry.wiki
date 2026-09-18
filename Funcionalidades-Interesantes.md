@@ -1,7 +1,7 @@
 ## 🔍 Implementación de recomendaciones con Gemini
 
-![Recomendaciones Inteligentes](https://github.com/user-attachments/assets/20a4a973-0ae0-49f0-8f5a-26e65c73101b
-)
+<img width="1695" height="811" alt="image" src="https://github.com/user-attachments/assets/68b6b3c2-6ab6-4522-a1da-5e5406da1c62" />
+
 La funcionalidad de **recomendación de productos mediante la API de Gemini** se encuentra implementada en el siguiente archivo:
 
 `app/Services/RecomendacionProductoService.php`
